@@ -78,9 +78,10 @@ async function main() {
   ]);
 
   console.log('Запускаю деплой...');
-  const deploy = await api('POST', `/services/${serviceId}/deploys`, {});
+  const deployResp = await api('POST', `/services/${serviceId}/deploys`, {});
+  const deployId = deployResp.id || deployResp.deploy?.id;
   for (let i = 0; i < 40; i++) {
-    const d = await api('GET', `/services/${serviceId}/deploys/${deploy.id}`);
+    const d = await api('GET', `/services/${serviceId}/deploys/${deployId}`);
     console.log(new Date().toISOString().slice(11, 19), d.status);
     if (d.status === 'live') {
       const svc = await api('GET', `/services/${serviceId}`);
