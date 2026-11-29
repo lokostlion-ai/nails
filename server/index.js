@@ -156,6 +156,29 @@ app.get('/api/public/availability', (req, res) => {
   res.json({ date, slots: slotsFor(String(date), Number(service_id)) });
 });
 
+function notifyTelegram(booking) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) return;
+  const base = process.env.TELEGRAM_API_BASE || 'https://api.telegram.org';
+  const adminUrl = process.env.RENDER_EXTERNAL_URL ? `${process.env.RENDER_EXTERNAL_URL}/admin` : '';
+  const lines = [
+    '🔔 Новая заявка!',
+    `Услуга: ${booking.service_name} (${booking.price} ₽)`,
+    `Когда: ${booking.date.split('-').reverse().join('.')} в ${booking.time}`,
+    `Клиент: ${booking.client_name}`,
+    `Телефон: ${booking.phone}`
+  ];
+  if (booking.comment) lines.push(`Комментарий: ${booking.comment}`);
+  if (adminUrl) lines.push(`Кабинет: ${adminUrl}`);
+  fetch(`${base}/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text: lines.join('\n') }),
+    signal: AbortSignal.timeout(8000)
+  }).catch((e) => console.error('Telegram уведомление не отправлено:', e.message));
+}
+
 app.post('/api/public/bookings', (req, res) => {
   const { service_id, date, time, client_name, phone, comment } = req.body || {};
   if (!client_name || !String(client_name).trim()) return res.status(400).json({ error: 'Укажите имя' });
@@ -171,6 +194,11 @@ app.post('/api/public/bookings', (req, res) => {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?)`)
     .run(svc.id, svc.name, svc.price, svc.duration_min, String(date), String(time),
       String(client_name).trim(), String(phone).trim(), String(comment || '').trim(), new Date().toISOString());
+  const booking = {
+    service_name: svc.name, price: svc.price, date: String(date), time: String(time),
+    client_name: String(client_name).trim(), phone: String(phone).trim(), comment: String(comment || '').trim()
+  };
+  notifyTelegram(booking);
   res.status(201).json({ id: Number(info.lastInsertRowid), service_name: svc.name, date, time, price: svc.price });
 });
 

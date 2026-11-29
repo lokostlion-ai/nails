@@ -6,6 +6,9 @@ const fs = require('node:fs');
 
 const TMP_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'beauty-test-'));
 process.env.DB_PATH = path.join(TMP_DIR, 'data.db');
+process.env.TELEGRAM_BOT_TOKEN = 'test-token';
+process.env.TELEGRAM_CHAT_ID = '1';
+process.env.TELEGRAM_API_BASE = 'http://127.0.0.1:9';
 const { app, db, PASSWORD_FILE } = require('../server/index.js');
 
 let server;
