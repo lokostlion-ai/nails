@@ -1,0 +1,17 @@
+{
+  "name": "beauty-booking",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PWA онлайн-записи для бьюти-мастеров (клиентская часть + кабинет мастера)",
+  "scripts": {
+    "install:all": "npm install && npm --prefix client install",
+    "dev:server": "node server/index.js",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "node server/index.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
