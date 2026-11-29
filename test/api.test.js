@@ -4,7 +4,8 @@ const os = require('node:os');
 const path = require('node:path');
 const fs = require('node:fs');
 
-process.env.DB_PATH = path.join(os.tmpdir(), `beauty-test-${process.pid}.db`);
+const TMP_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'beauty-test-'));
+process.env.DB_PATH = path.join(TMP_DIR, 'data.db');
 const { app, db, PASSWORD_FILE } = require('../server/index.js');
 
 let server;
@@ -39,8 +40,7 @@ test.before(async () => {
 test.after(() => {
   server.close();
   db.close();
-  fs.rmSync(process.env.DB_PATH, { force: true });
-  fs.rmSync(PASSWORD_FILE, { force: true });
+  fs.rmSync(TMP_DIR, { recursive: true, force: true });
 });
 
 test('публичный конфиг: услуги и график', async () => {

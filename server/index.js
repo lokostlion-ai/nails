@@ -63,17 +63,36 @@ const DEFAULT_SCHEDULE = [
   { open: '10:00', close: '18:00', closed: true }
 ];
 
-if (!getSetting('business', null)) setSetting('business', DEFAULT_BUSINESS);
-if (!getSetting('schedule', null)) setSetting('schedule', DEFAULT_SCHEDULE);
+const DEFAULT_SERVICES = [
+  { name: 'Маникюр без покрытия', price: 1200, duration_min: 60, description: 'Аппаратный маникюр, придание формы' },
+  { name: 'Маникюр + гель-лак', price: 2200, duration_min: 120, description: 'Маникюр с покрытием гель-лаком' },
+  { name: 'Педикюр', price: 2500, duration_min: 90, description: 'Аппаратный педикюр' },
+  { name: 'Снятие покрытия', price: 400, duration_min: 30, description: 'Снятие гель-лака без последующего покрытия' },
+  { name: 'Дизайн ногтей', price: 300, duration_min: 20, description: 'Дизайн на 1–2 ногтях' }
+];
+
+let clientConfig = null;
+if (process.env.CLIENT_CONFIG) {
+  try {
+    clientConfig = JSON.parse(process.env.CLIENT_CONFIG);
+  } catch {
+    console.error('CLIENT_CONFIG: неверный JSON, используются демо-данные');
+  }
+}
+const configSchedule = Array.isArray(clientConfig?.schedule) && clientConfig.schedule.length === 7
+  ? clientConfig.schedule : null;
+const configServices = Array.isArray(clientConfig?.services) && clientConfig.services.length > 0
+  ? clientConfig.services : null;
+
+if (!getSetting('business', null)) setSetting('business', clientConfig?.business || DEFAULT_BUSINESS);
+if (!getSetting('schedule', null)) setSetting('schedule', configSchedule || DEFAULT_SCHEDULE);
 
 const serviceCount = db.prepare('SELECT COUNT(*) AS n FROM services').get().n;
 if (serviceCount === 0) {
   const seed = db.prepare('INSERT INTO services (name, price, duration_min, description, sort) VALUES (?, ?, ?, ?, ?)');
-  seed.run('Маникюр без покрытия', 1200, 60, 'Аппаратный маникюр, придание формы', 1);
-  seed.run('Маникюр + гель-лак', 2200, 120, 'Маникюр с покрытием гель-лаком', 2);
-  seed.run('Педикюр', 2500, 90, 'Аппаратный педикюр', 3);
-  seed.run('Снятие покрытия', 400, 30, 'Снятие гель-лака без последующего покрытия', 4);
-  seed.run('Дизайн ногтей', 300, 20, 'Дизайн на 1–2 ногтях', 5);
+  (configServices || DEFAULT_SERVICES).forEach((s, i) => {
+    seed.run(s.name, s.price, s.duration_min, s.description || '', i + 1);
+  });
 }
 
 function hashPassword(password, salt) {

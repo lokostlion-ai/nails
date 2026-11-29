@@ -1,0 +1,25 @@
+{
+  "slug": "barber-bro",
+  "business": {
+    "name": "Barber Bro",
+    "tagline": "Барбершоп · стрижки и борода",
+    "phone": "+7 900 111-22-33",
+    "address": "ул. Центральная, 5",
+    "accent": "#d4a373"
+  },
+  "services": [
+    { "name": "Мужская стрижка", "price": 1500, "duration_min": 60, "description": "Стрижка машинкой и ножницами, укладка" },
+    { "name": "Стрижка бороды", "price": 800, "duration_min": 30, "description": "Моделирование бороды, горячее полотенце" },
+    { "name": "Стрижка + борода", "price": 2000, "duration_min": 90, "description": "Комплекс: стрижка и борода" },
+    { "name": "Детская стрижка", "price": 1000, "duration_min": 45, "description": "Для детей до 12 лет" }
+  ],
+  "schedule": [
+    { "open": "10:00", "close": "20:00", "closed": true },
+    { "open": "10:00", "close": "20:00", "closed": false },
+    { "open": "10:00", "close": "20:00", "closed": false },
+    { "open": "10:00", "close": "20:00", "closed": false },
+    { "open": "10:00", "close": "20:00", "closed": false },
+    { "open": "10:00", "close": "20:00", "closed": false },
+    { "open": "10:00", "close": "18:00", "closed": false }
+  ]
+}
